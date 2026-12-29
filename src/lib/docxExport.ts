@@ -15,6 +15,7 @@ import {
 import { saveAs } from 'file-saver';
 import { DOCUMENT_TYPE_LABELS } from '@/lib/constants';
 import { formatMarks } from '@/lib/utils';
+import { getSectionFillInBlankWordBank } from '@/lib/wordBank';
 import type { DocumentQuestion, TeachingDocument } from '@/types/document';
 
 const LATIN_FONT = 'Calibri';
@@ -288,6 +289,35 @@ export async function exportDocumentToWord(doc: TeachingDocument): Promise<void>
         new Paragraph({
           spacing: { after: 80 },
           children: [makeTextRun(section.title_hi, { bold: true, size: 21, isHindi: true })],
+        }),
+      );
+    }
+
+    const wordBank = getSectionFillInBlankWordBank(section, doc.language);
+    if (wordBank.length > 0) {
+      children.push(
+        new Paragraph({
+          spacing: { before: 80, after: 100 },
+          border: {
+            top: { style: BorderStyle.SINGLE, size: 4, color: '999999' },
+            bottom: { style: BorderStyle.SINGLE, size: 4, color: '999999' },
+            left: { style: BorderStyle.SINGLE, size: 4, color: '999999' },
+            right: { style: BorderStyle.SINGLE, size: 4, color: '999999' },
+          },
+          children: [
+            makeTextRun(
+              doc.language === 'hi'
+                ? 'सहायता बॉक्स:  '
+                : doc.language === 'bilingual'
+                  ? 'Word Bank / सहायता बॉक्स:  '
+                  : 'Word Bank:  ',
+              { bold: true, size: 21, isHindi: doc.language === 'hi' },
+            ),
+            makeTextRun(wordBank.join('   |   '), {
+              size: 21,
+              isHindi: doc.language === 'hi',
+            }),
+          ],
         }),
       );
     }

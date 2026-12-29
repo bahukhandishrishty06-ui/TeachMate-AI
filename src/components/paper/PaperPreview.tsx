@@ -24,6 +24,7 @@ import { DOCUMENT_TYPE_LABELS } from '@/lib/constants';
 import { exportDocumentToWord } from '@/lib/docxExport';
 import { recalculateDocumentMarks } from '@/lib/marks';
 import { formatMarks } from '@/lib/utils';
+import { getSectionFillInBlankWordBank } from '@/lib/wordBank';
 import type { DocumentQuestion, TeachingDocument } from '@/types/document';
 
 type PreviewTab = 'paper' | 'answers' | 'marking';
@@ -193,7 +194,15 @@ export function PaperPreview({ document: initialDoc, onStartNew, onDocumentChang
     setRegenId(q.id);
     setNotice(null);
     try {
-      const existingPrompts = doc.sections.flatMap((s) => s.questions.map((item) => item.prompt_en));
+      const existingPrompts = doc.sections.flatMap((s) =>
+        s.questions.flatMap((item) => {
+          const list = [item.prompt_en];
+          if (item.prompt_hi && item.prompt_hi !== item.prompt_en) {
+            list.push(item.prompt_hi);
+          }
+          return list;
+        }),
+      );
       const { question: fresh } = await api.regenerateQuestion({
         class_level: doc.class_level,
         subject: doc.subject,
@@ -484,6 +493,31 @@ export function PaperPreview({ document: initialDoc, onStartNew, onDocumentChang
               </div>
 
               <div className="space-y-4">
+                {tab === 'paper' && (() => {
+                  const wordBank = getSectionFillInBlankWordBank(section, doc.language);
+                  if (wordBank.length === 0) return null;
+                  return (
+                    <div className="print-avoid-break rounded-xl border border-foreground/30 bg-pastel-butter/40 px-4 py-3 text-xs sm:text-sm">
+                      <p className="font-semibold text-foreground mb-1.5">
+                        {doc.language === 'hi'
+                          ? 'सहायता बॉक्स (सही शब्द चुनकर लिखिए):'
+                          : doc.language === 'bilingual'
+                            ? 'Word Bank / सहायता बॉक्स (Choose the correct answer):'
+                            : 'Word Bank (Choose the correct answer):'}
+                      </p>
+                      <div className="flex flex-wrap gap-2">
+                        {wordBank.map((word, idx) => (
+                          <span
+                            key={`${section.id}-wb-${idx}`}
+                            className="inline-flex items-center rounded-lg border border-foreground/25 bg-white px-2.5 py-1 text-xs sm:text-sm font-medium text-foreground"
+                          >
+                            {word}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })()}
                 {section.questions.map((q, qIdx) => {
                   questionCounter += 1;
                   const isEditing = editingId === q.id;

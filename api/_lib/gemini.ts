@@ -54,6 +54,7 @@ export async function generateStructuredJson<T>(options: {
   userPrompt: string;
   parse: (data: unknown) => T;
   model?: string;
+  temperature?: number;
 }): Promise<{ data: T; model: string; inputTokens?: number; outputTokens?: number }> {
   const ai = getGeminiClient();
   const primaryModel = options.model ?? getGeminiModel();
@@ -79,7 +80,7 @@ export async function generateStructuredJson<T>(options: {
           config: {
             systemInstruction: options.systemInstruction,
             responseMimeType: 'application/json',
-            temperature: 0.65,
+            temperature: options.temperature ?? 0.65,
           },
         });
 
