@@ -15,6 +15,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
+import { renderEarlyLearningActivity } from '@/components/activities/EarlyLearningActivities';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { api } from '@/lib/apiClient';
@@ -90,48 +91,9 @@ function renderQuestionPayload(question: DocumentQuestion) {
     );
   }
 
-  if (Array.isArray(payload.trace_items) && payload.trace_items.length > 0) {
-    return (
-      <div className="mt-3 flex flex-wrap gap-3">
-        {payload.trace_items.map((item, idx) => (
-          <div
-            key={`${question.id}-trace-${idx}`}
-            className="flex h-14 min-w-[3.5rem] items-center justify-center rounded-xl border-2 border-dashed border-muted-foreground/40 px-3 font-display text-2xl font-bold text-muted-foreground/50 tracking-widest"
-          >
-            {String(item)}
-          </div>
-        ))}
-      </div>
-    );
-  }
-
-  if (typeof payload.count === 'number' && payload.count > 0) {
-    const count = Math.min(20, Math.round(payload.count));
-    return (
-      <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-dashed border-border p-3">
-        {Array.from({ length: count }).map((_, idx) => (
-          <span
-            key={`${question.id}-count-${idx}`}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-pastel-butter text-pastel-butter-ink text-xs font-semibold"
-          >
-            ★
-          </span>
-        ))}
-        <span className="ml-2 text-xs text-muted-foreground">
-          (Count the {typeof payload.object_name === 'string' ? payload.object_name : 'objects'}: ______)
-        </span>
-      </div>
-    );
-  }
-
-  if (question.question_type === 'drawing_colouring') {
-    return (
-      <div className="mt-3 flex h-32 items-center justify-center rounded-xl border-2 border-dashed border-border text-xs text-muted-foreground">
-        {typeof payload.drawing_hint === 'string'
-          ? `Drawing space: ${payload.drawing_hint}`
-          : 'Draw and colour in this box'}
-      </div>
-    );
+  const earlyActivity = renderEarlyLearningActivity(question);
+  if (earlyActivity) {
+    return earlyActivity;
   }
 
   return null;
