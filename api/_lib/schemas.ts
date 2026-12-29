@@ -108,6 +108,18 @@ export const generateRequestSchema = z.object({
   save_to_library: z.boolean().default(true),
 });
 
+export const generatedQuestionSchema = z.object({
+  question_type: z.string().min(1),
+  prompt_en: z.string().min(1),
+  prompt_hi: z.string().nullable().optional(),
+  payload: z.record(z.unknown()).default({}),
+  answer_en: z.string().nullable().optional(),
+  answer_hi: z.string().nullable().optional(),
+  marking_scheme: z.array(markingSchemeStepSchema).default([]),
+  marks: z.number().min(0).max(100).default(1),
+  difficulty: questionDifficultySchema.default('medium'),
+});
+
 export const generatedPaperSchema = z.object({
   title: z.string().min(1),
   instructions_en: z.string().nullable().optional(),
@@ -119,22 +131,19 @@ export const generatedPaperSchema = z.object({
         title_hi: z.string().nullable().optional(),
         instructions_en: z.string().nullable().optional(),
         instructions_hi: z.string().nullable().optional(),
-        questions: z
-          .array(
-            z.object({
-              question_type: z.string().min(1),
-              prompt_en: z.string().min(1),
-              prompt_hi: z.string().nullable().optional(),
-              payload: z.record(z.unknown()).default({}),
-              answer_en: z.string().nullable().optional(),
-              answer_hi: z.string().nullable().optional(),
-              marking_scheme: z.array(markingSchemeStepSchema).default([]),
-              marks: z.number().min(0).max(100).default(1),
-              difficulty: questionDifficultySchema.default('medium'),
-            }),
-          )
-          .min(1),
+        questions: z.array(generatedQuestionSchema).min(1),
       }),
     )
     .min(1),
+});
+
+export const regenerateQuestionRequestSchema = z.object({
+  class_level: classLevelSchema,
+  subject: z.string().min(1).max(100),
+  topic: z.string().min(1).max(200),
+  language: contentLanguageSchema.default('en'),
+  question_type: z.string().min(1).max(60),
+  difficulty: questionDifficultySchema.default('medium'),
+  marks: z.number().min(0).max(100).default(1),
+  existing_prompts: z.array(z.string()).max(60).default([]),
 });
