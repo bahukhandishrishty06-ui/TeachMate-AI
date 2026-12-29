@@ -1,13 +1,13 @@
 import crypto from 'node:crypto';
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { isSupabaseConfigured } from './_lib/env';
-import { generateStructuredJson, isGeminiConfigured } from './_lib/gemini';
-import { handleApiError, methodNotAllowed, sendJson } from './_lib/http';
-import { recalculateDocumentMarks } from './_lib/marks';
-import { buildGenerateUserPrompt, buildSystemInstruction } from './_lib/prompts';
-import { generatedPaperSchema, generateRequestSchema } from './_lib/schemas';
-import { getSupabaseAdmin } from './_lib/supabaseAdmin';
-import { resolveTeacherId } from './_lib/workspace';
+import { isSupabaseConfigured } from './_lib/env.js';
+import { generateStructuredJson, isGeminiConfigured } from './_lib/gemini.js';
+import { handleApiError, methodNotAllowed, sendJson } from './_lib/http.js';
+import { recalculateDocumentMarks } from './_lib/marks.js';
+import { buildGenerateUserPrompt, buildSystemInstruction } from './_lib/prompts.js';
+import { generatedPaperSchema, generateRequestSchema } from './_lib/schemas.js';
+import { getSupabaseAdmin } from './_lib/supabaseAdmin.js';
+import { resolveTeacherId } from './_lib/workspace.js';
 
 export default async function handler(req: VercelRequest, res: VercelResponse): Promise<void> {
   if (req.method !== 'POST') {

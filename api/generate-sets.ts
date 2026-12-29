@@ -1,20 +1,20 @@
 import crypto from 'node:crypto';
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { z } from 'zod';
-import { isSupabaseConfigured } from './_lib/env';
-import { generateStructuredJson, isGeminiConfigured } from './_lib/gemini';
-import { handleApiError, methodNotAllowed, sendJson } from './_lib/http';
-import { recalculateDocumentMarks } from './_lib/marks';
-import { buildSystemInstruction } from './_lib/prompts';
+import { isSupabaseConfigured } from './_lib/env.js';
+import { generateStructuredJson, isGeminiConfigured } from './_lib/gemini.js';
+import { handleApiError, methodNotAllowed, sendJson } from './_lib/http.js';
+import { recalculateDocumentMarks } from './_lib/marks.js';
+import { buildSystemInstruction } from './_lib/prompts.js';
 import {
   classLevelSchema,
   contentLanguageSchema,
   difficultySchema,
   documentTypeSchema,
   generatedPaperSchema,
-} from './_lib/schemas';
-import { getSupabaseAdmin } from './_lib/supabaseAdmin';
-import { resolveTeacherId } from './_lib/workspace';
+} from './_lib/schemas.js';
+import { getSupabaseAdmin } from './_lib/supabaseAdmin.js';
+import { resolveTeacherId } from './_lib/workspace.js';
 
 const generateSetSchema = z.object({
   parent_document_id: z.string().uuid().nullable().optional(),

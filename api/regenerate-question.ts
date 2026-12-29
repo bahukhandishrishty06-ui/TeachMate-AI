@@ -1,8 +1,8 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { generateStructuredJson, isGeminiConfigured } from './_lib/gemini';
-import { handleApiError, methodNotAllowed, sendJson } from './_lib/http';
-import { buildSystemInstruction } from './_lib/prompts';
-import { generatedQuestionSchema, regenerateQuestionRequestSchema } from './_lib/schemas';
+import { generateStructuredJson, isGeminiConfigured } from './_lib/gemini.js';
+import { handleApiError, methodNotAllowed, sendJson } from './_lib/http.js';
+import { buildSystemInstruction } from './_lib/prompts.js';
+import { generatedQuestionSchema, regenerateQuestionRequestSchema } from './_lib/schemas.js';
 
 export default async function handler(req: VercelRequest, res: VercelResponse): Promise<void> {
   if (req.method !== 'POST') {

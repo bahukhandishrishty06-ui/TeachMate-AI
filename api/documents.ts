@@ -1,10 +1,10 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { z } from 'zod';
-import { handleApiError, methodNotAllowed, sendJson } from './_lib/http';
-import { recalculateDocumentMarks } from './_lib/marks';
-import { saveDocumentSchema } from './_lib/schemas';
-import { getSupabaseAdmin } from './_lib/supabaseAdmin';
-import { resolveTeacherId } from './_lib/workspace';
+import { handleApiError, methodNotAllowed, sendJson } from './_lib/http.js';
+import { recalculateDocumentMarks } from './_lib/marks.js';
+import { saveDocumentSchema } from './_lib/schemas.js';
+import { getSupabaseAdmin } from './_lib/supabaseAdmin.js';
+import { resolveTeacherId } from './_lib/workspace.js';
 
 const uuidSchema = z.string().uuid();
 

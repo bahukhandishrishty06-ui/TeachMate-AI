@@ -1,8 +1,8 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { handleApiError, methodNotAllowed, sendJson } from './_lib/http';
-import { updateSettingsSchema } from './_lib/schemas';
-import { getSupabaseAdmin } from './_lib/supabaseAdmin';
-import { resolveTeacherId } from './_lib/workspace';
+import { handleApiError, methodNotAllowed, sendJson } from './_lib/http.js';
+import { updateSettingsSchema } from './_lib/schemas.js';
+import { getSupabaseAdmin } from './_lib/supabaseAdmin.js';
+import { resolveTeacherId } from './_lib/workspace.js';
 
 export default async function handler(req: VercelRequest, res: VercelResponse): Promise<void> {
   try {

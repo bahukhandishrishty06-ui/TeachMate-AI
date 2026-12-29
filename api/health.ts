@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { isSupabaseConfigured } from './_lib/env';
-import { methodNotAllowed, sendJson } from './_lib/http';
+import { isSupabaseConfigured } from './_lib/env.js';
+import { methodNotAllowed, sendJson } from './_lib/http.js';
 
 export default function handler(req: VercelRequest, res: VercelResponse): void {
   if (req.method !== 'GET') {

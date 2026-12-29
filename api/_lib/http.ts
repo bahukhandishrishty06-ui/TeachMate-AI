@@ -1,6 +1,6 @@
 import type { VercelResponse } from '@vercel/node';
 import { ZodError } from 'zod';
-import { isSupabaseConfigured } from './env';
+import { isSupabaseConfigured } from './env.js';
 
 export function sendJson(res: VercelResponse, status: number, body: unknown): void {
   res.status(status).setHeader('Content-Type', 'application/json');
