@@ -144,6 +144,10 @@ export function AppShell() {
         <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8 max-w-6xl w-full mx-auto">
           <Outlet />
         </main>
+
+        <footer className="no-print border-t border-border/60 py-4 px-4 text-center text-xs text-muted-foreground">
+          Made with love by Shrishty for her mom
+        </footer>
       </div>
     </div>
   );
