@@ -1,0 +1,72 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Soft cream / warm paper canvas */
+    --background: 40 33% 98%;
+    --foreground: 28 15% 18%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 28 15% 18%;
+
+    /* Calm classroom sage primary */
+    --primary: 152 38% 30%;
+    --primary-foreground: 40 33% 98%;
+
+    --secondary: 36 28% 93%;
+    --secondary-foreground: 28 15% 22%;
+
+    --muted: 38 24% 94%;
+    --muted-foreground: 28 10% 45%;
+
+    --accent: 150 32% 93%;
+    --accent-foreground: 152 38% 24%;
+
+    --border: 35 20% 89%;
+    --input: 35 20% 86%;
+    --ring: 152 38% 30%;
+
+    --radius: 0.9rem;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  h1, h2, h3, h4 {
+    @apply font-display tracking-tight;
+  }
+}
+
+/* Devanagari-safe A4 print foundation (expanded in Phase 6) */
+@page {
+  size: A4;
+  margin: 14mm;
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #111111 !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .print-avoid-break {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}
