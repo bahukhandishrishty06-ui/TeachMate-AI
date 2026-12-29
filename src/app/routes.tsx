@@ -2,6 +2,8 @@ import { createBrowserRouter } from 'react-router-dom';
 import { AppShell } from '@/components/layout/AppShell';
 import { PlaceholderPage } from '@/components/layout/PlaceholderPage';
 import { DashboardPage } from '@/features/dashboard/DashboardPage';
+import { LibraryPage } from '@/features/library/LibraryPage';
+import { SettingsPage } from '@/features/settings/SettingsPage';
 
 export const router = createBrowserRouter([
   {
@@ -27,18 +29,7 @@ export const router = createBrowserRouter([
       },
       {
         path: 'library',
-        element: (
-          <PlaceholderPage
-            title="Saved Papers Library"
-            phase="Coming in Phase 2–3"
-            description="All your saved worksheets, examination papers, quizzes, and Set A/B/C variants will appear here for easy editing and re-printing."
-            plannedItems={[
-              'Supabase Postgres schema with teacher_id & RLS enabled',
-              '/api/documents CRUD endpoints (no sign-in required)',
-              'Filter by class, subject, language, and paper type',
-            ]}
-          />
-        ),
+        element: <LibraryPage />,
       },
       {
         path: 'question-bank',
@@ -72,18 +63,7 @@ export const router = createBrowserRouter([
       },
       {
         path: 'settings',
-        element: (
-          <PlaceholderPage
-            title="Workspace Settings"
-            phase="Coming in Phase 2"
-            description="Save your school name, default language, and preferred classes so every generated paper header is pre-filled automatically."
-            plannedItems={[
-              'Default school header name & teacher name',
-              'Default language preference (English, Hindi, Bilingual)',
-              'Curriculum disclaimer visibility toggle',
-            ]}
-          />
-        ),
+        element: <SettingsPage />,
       },
     ],
   },
