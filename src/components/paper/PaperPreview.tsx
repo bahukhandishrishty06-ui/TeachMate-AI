@@ -6,6 +6,7 @@ import {
   Check,
   CheckCircle2,
   ClipboardList,
+  Download,
   FileText,
   Loader2,
   Pencil,
@@ -20,6 +21,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { api } from '@/lib/apiClient';
 import { DOCUMENT_TYPE_LABELS } from '@/lib/constants';
+import { exportDocumentToWord } from '@/lib/docxExport';
 import { recalculateDocumentMarks } from '@/lib/marks';
 import { formatMarks } from '@/lib/utils';
 import type { DocumentQuestion, TeachingDocument } from '@/types/document';
@@ -109,6 +111,7 @@ export function PaperPreview({ document: initialDoc, onStartNew, onDocumentChang
   const [draftMarks, setDraftMarks] = useState('1');
   const [dirty, setDirty] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [exportingWord, setExportingWord] = useState(false);
   const [regenId, setRegenId] = useState<string | null>(null);
   const [savedBankIds, setSavedBankIds] = useState<Set<string>>(new Set());
   const [notice, setNotice] = useState<string | null>(null);
@@ -305,6 +308,24 @@ export function PaperPreview({ document: initialDoc, onStartNew, onDocumentChang
               Create Another
             </Button>
           )}
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={exportingWord}
+            onClick={async () => {
+              setExportingWord(true);
+              try {
+                await exportDocumentToWord(doc);
+              } catch (err) {
+                setNotice(err instanceof Error ? err.message : 'Word export failed.');
+              } finally {
+                setExportingWord(false);
+              }
+            }}
+          >
+            <Download className="h-4 w-4" />
+            {exportingWord ? 'Exporting…' : 'Word (.docx)'}
+          </Button>
           <Button size="sm" onClick={() => window.print()}>
             <Printer className="h-4 w-4" />
             Print / Save PDF
