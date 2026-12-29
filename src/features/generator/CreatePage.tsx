@@ -1,11 +1,11 @@
-import { useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { AlertCircle, CheckCircle2, Loader2, Sparkles } from 'lucide-react';
 import { PaperPreview } from '@/components/paper/PaperPreview';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { api } from '@/lib/apiClient';
+import { api, type StudyMaterialSummary } from '@/lib/apiClient';
 import {
   CLASS_LEVELS,
   DOCUMENT_TYPE_LABELS,
@@ -43,6 +43,25 @@ export function CreatePage() {
   const [schoolName, setSchoolName] = useState('');
   const [extraInstructions, setExtraInstructions] = useState('');
   const [selectedTypes, setSelectedTypes] = useState<string[]>([]);
+  const [readyMaterials, setReadyMaterials] = useState<StudyMaterialSummary[]>([]);
+  const [selectedMaterialIds, setSelectedMaterialIds] = useState<string[]>([]);
+
+  useEffect(() => {
+    let active = true;
+    api
+      .listMaterials()
+      .then(({ materials }) => {
+        if (active) {
+          setReadyMaterials(materials.filter((m) => m.extraction_status === 'ready'));
+        }
+      })
+      .catch(() => {
+        // Silent when Supabase is not configured yet
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const [generating, setGenerating] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -91,6 +110,7 @@ export function CreatePage() {
         school_name: schoolName.trim() || null,
         duration_minutes: durationMinutes ? Number(durationMinutes) : null,
         extra_instructions: extraInstructions.trim() || null,
+        material_ids: selectedMaterialIds,
         show_curriculum_disclaimer: true,
         save_to_library: true,
       });
@@ -342,6 +362,40 @@ export function CreatePage() {
                 />
               </div>
             </div>
+
+            {readyMaterials.length > 0 && (
+              <div className="space-y-2">
+                <p className="text-sm font-medium text-foreground">
+                  Use Study Material{' '}
+                  <span className="text-xs font-normal text-muted-foreground">(optional)</span>
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {readyMaterials.map((mat) => {
+                    const active = selectedMaterialIds.includes(mat.id);
+                    return (
+                      <button
+                        key={mat.id}
+                        type="button"
+                        onClick={() =>
+                          setSelectedMaterialIds((prev) =>
+                            prev.includes(mat.id)
+                              ? prev.filter((id) => id !== mat.id)
+                              : [...prev, mat.id],
+                          )
+                        }
+                        className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
+                          active
+                            ? 'border-transparent bg-pastel-sage text-pastel-sage-ink'
+                            : 'border-border bg-background text-muted-foreground hover:text-foreground'
+                        }`}
+                      >
+                        {mat.title}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
 
             <div className="space-y-1.5">
               <label htmlFor="notes" className="text-sm font-medium text-foreground">
