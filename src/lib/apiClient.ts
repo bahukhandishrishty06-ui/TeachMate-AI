@@ -38,6 +38,20 @@ export interface WorkspaceSettings {
   updated_at: string;
 }
 
+export interface StudyMaterialSummary {
+  id: string;
+  title: string;
+  class_level: ClassLevel | null;
+  subject: string | null;
+  language: ContentLanguage;
+  file_name: string;
+  mime_type: string;
+  file_size_bytes: number;
+  extraction_status: 'pending' | 'ready' | 'failed';
+  created_at: string;
+  updated_at: string;
+}
+
 export interface DocumentSummary {
   id: string;
   parent_document_id: string | null;
@@ -176,6 +190,27 @@ export const api = {
       method: 'DELETE',
     }),
 
+  listMaterials: () => requestJson<{ materials: StudyMaterialSummary[] }>('/api/materials'),
+  createMaterial: (payload: {
+    title: string;
+    class_level?: ClassLevel | null;
+    subject?: string | null;
+    language?: ContentLanguage;
+    file_name?: string;
+    mime_type?: 'text/plain' | 'text/markdown' | 'application/pdf';
+    file_size_bytes?: number;
+    extracted_text?: string | null;
+    request_signed_upload?: boolean;
+  }) =>
+    requestJson<{ material: StudyMaterialSummary; uploadUrl: string | null }>('/api/materials', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  deleteMaterial: (id: string) =>
+    requestJson<{ deleted: boolean; id: string }>(`/api/materials?id=${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    }),
+
   generateDocument: (payload: {
     doc_type: DocumentType;
     class_level: ClassLevel;
@@ -188,6 +223,7 @@ export const api = {
     school_name?: string | null;
     duration_minutes?: number | null;
     extra_instructions?: string | null;
+    material_ids?: string[];
     show_curriculum_disclaimer?: boolean;
     save_to_library?: boolean;
   }) =>
