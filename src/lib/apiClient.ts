@@ -231,4 +231,33 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
+
+  generateSetVariant: (payload: {
+    parent_document_id?: string | null;
+    set_label: 'B' | 'C';
+    title: string;
+    doc_type: DocumentType;
+    class_level: ClassLevel;
+    subject: string;
+    topic?: string | null;
+    language: ContentLanguage;
+    difficulty: 'easy' | 'medium' | 'hard' | 'mixed';
+    school_name?: string | null;
+    duration_minutes?: number | null;
+    show_curriculum_disclaimer?: boolean;
+    sections: Array<{
+      title_en: string;
+      title_hi?: string | null;
+      questions: Array<{
+        question_type: string;
+        marks: number;
+        difficulty: 'easy' | 'medium' | 'hard';
+        prompt_en: string;
+      }>;
+    }>;
+  }) =>
+    requestJson<{ document: TeachingDocument; saved: boolean; model: string }>('/api/generate-sets', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
 };

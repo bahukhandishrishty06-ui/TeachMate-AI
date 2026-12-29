@@ -112,6 +112,10 @@ export function PaperPreview({ document: initialDoc, onStartNew, onDocumentChang
   const [dirty, setDirty] = useState(false);
   const [saving, setSaving] = useState(false);
   const [exportingWord, setExportingWord] = useState(false);
+  const [generatingSet, setGeneratingSet] = useState<'B' | 'C' | null>(null);
+  const [setVariants, setSetVariants] = useState<Partial<Record<'A' | 'B' | 'C', TeachingDocument>>>({
+    [initialDoc.set_label ?? 'A']: initialDoc,
+  });
   const [regenId, setRegenId] = useState<string | null>(null);
   const [savedBankIds, setSavedBankIds] = useState<Set<string>>(new Set());
   const [notice, setNotice] = useState<string | null>(null);
@@ -268,6 +272,60 @@ export function PaperPreview({ document: initialDoc, onStartNew, onDocumentChang
     }
   };
 
+  const handleSelectOrCreateSet = async (label: 'A' | 'B' | 'C') => {
+    const existing = setVariants[label];
+    if (existing) {
+      setDoc(existing);
+      setDirty(false);
+      setNotice(`Viewing Set ${label}.`);
+      return;
+    }
+    if (label === 'A') return;
+
+    setGeneratingSet(label);
+    setNotice(null);
+    try {
+      const baseDoc = setVariants.A ?? doc;
+      const { document: variant, saved } = await api.generateSetVariant({
+        parent_document_id: baseDoc.id,
+        set_label: label,
+        title: baseDoc.title,
+        doc_type: baseDoc.doc_type,
+        class_level: baseDoc.class_level,
+        subject: baseDoc.subject,
+        topic: baseDoc.topic,
+        language: baseDoc.language,
+        difficulty: baseDoc.difficulty,
+        school_name: baseDoc.school_name,
+        duration_minutes: baseDoc.duration_minutes,
+        show_curriculum_disclaimer: baseDoc.show_curriculum_disclaimer,
+        sections: baseDoc.sections.map((sec) => ({
+          title_en: sec.title_en,
+          title_hi: sec.title_hi,
+          questions: sec.questions.map((q) => ({
+            question_type: q.question_type,
+            marks: q.marks,
+            difficulty: q.difficulty,
+            prompt_en: q.prompt_en,
+          })),
+        })),
+      });
+
+      setSetVariants((prev) => ({ ...prev, [label]: variant }));
+      setDoc(variant);
+      setDirty(false);
+      setNotice(
+        saved
+          ? `Set ${label} generated and saved to your library.`
+          : `Set ${label} generated and ready to print or export.`,
+      );
+    } catch (err) {
+      setNotice(err instanceof Error ? err.message : `Could not generate Set ${label}.`);
+    } finally {
+      setGeneratingSet(null);
+    }
+  };
+
   let questionCounter = 0;
 
   return (
@@ -297,6 +355,29 @@ export function PaperPreview({ document: initialDoc, onStartNew, onDocumentChang
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <div className="inline-flex items-center rounded-xl border border-border bg-background p-0.5">
+            {(['A', 'B', 'C'] as const).map((label) => {
+              const isActive = (doc.set_label ?? 'A') === label;
+              const exists = Boolean(setVariants[label]);
+              const isBusy = generatingSet === label;
+              return (
+                <button
+                  key={label}
+                  type="button"
+                  disabled={generatingSet !== null}
+                  onClick={() => void handleSelectOrCreateSet(label)}
+                  title={exists ? `View Set ${label}` : `Generate parallel Set ${label}`}
+                  className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors ${
+                    isActive
+                      ? 'bg-pastel-sky text-pastel-sky-ink'
+                      : 'text-muted-foreground hover:text-foreground'
+                  }`}
+                >
+                  {isBusy ? '…' : exists ? `Set ${label}` : `+${label}`}
+                </button>
+              );
+            })}
+          </div>
           {dirty && (
             <Button variant="secondary" size="sm" onClick={persistChanges} disabled={saving}>
               <Save className="h-4 w-4" />
