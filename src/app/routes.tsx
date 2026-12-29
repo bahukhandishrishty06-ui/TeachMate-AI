@@ -2,6 +2,7 @@ import { createBrowserRouter } from 'react-router-dom';
 import { AppShell } from '@/components/layout/AppShell';
 import { PlaceholderPage } from '@/components/layout/PlaceholderPage';
 import { DashboardPage } from '@/features/dashboard/DashboardPage';
+import { CreatePage } from '@/features/generator/CreatePage';
 import { LibraryPage } from '@/features/library/LibraryPage';
 import { SettingsPage } from '@/features/settings/SettingsPage';
 
@@ -13,19 +14,7 @@ export const router = createBrowserRouter([
       { index: true, element: <DashboardPage /> },
       {
         path: 'create',
-        element: (
-          <PlaceholderPage
-            title="AI Paper Generator"
-            phase="Coming in Phase 3"
-            description="Choose a class (Nursery to Class 5), subject, topic, language (English, Hindi, or Bilingual), and document type to generate a ready-to-edit worksheet, exam paper, or quiz."
-            plannedItems={[
-              'Secure /api/generate serverless function using Gemini API',
-              'Structured JSON output validated with Zod',
-              'Deterministic section and total marks calculation',
-              'Live preview with Answer Key & Marking Scheme',
-            ]}
-          />
-        ),
+        element: <CreatePage />,
       },
       {
         path: 'library',

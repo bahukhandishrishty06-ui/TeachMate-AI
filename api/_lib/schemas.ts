@@ -90,3 +90,51 @@ export const createQuestionBankSchema = z.object({
   tags: z.array(z.string().max(40)).max(20).default([]),
   is_favorite: z.boolean().default(false),
 });
+
+export const generateRequestSchema = z.object({
+  doc_type: documentTypeSchema,
+  class_level: classLevelSchema,
+  subject: z.string().min(1).max(100),
+  topic: z.string().min(1).max(200),
+  language: contentLanguageSchema.default('en'),
+  difficulty: difficultySchema.default('mixed'),
+  question_count: z.number().int().min(1).max(40).default(10),
+  selected_types: z.array(z.string().min(1).max(60)).max(12).default([]),
+  school_name: z.string().max(200).nullable().optional(),
+  duration_minutes: z.number().int().positive().max(300).nullable().optional(),
+  extra_instructions: z.string().max(1000).nullable().optional(),
+  material_ids: z.array(z.string().uuid()).max(5).default([]),
+  show_curriculum_disclaimer: z.boolean().default(true),
+  save_to_library: z.boolean().default(true),
+});
+
+export const generatedPaperSchema = z.object({
+  title: z.string().min(1),
+  instructions_en: z.string().nullable().optional(),
+  instructions_hi: z.string().nullable().optional(),
+  sections: z
+    .array(
+      z.object({
+        title_en: z.string().min(1),
+        title_hi: z.string().nullable().optional(),
+        instructions_en: z.string().nullable().optional(),
+        instructions_hi: z.string().nullable().optional(),
+        questions: z
+          .array(
+            z.object({
+              question_type: z.string().min(1),
+              prompt_en: z.string().min(1),
+              prompt_hi: z.string().nullable().optional(),
+              payload: z.record(z.unknown()).default({}),
+              answer_en: z.string().nullable().optional(),
+              answer_hi: z.string().nullable().optional(),
+              marking_scheme: z.array(markingSchemeStepSchema).default([]),
+              marks: z.number().min(0).max(100).default(1),
+              difficulty: questionDifficultySchema.default('medium'),
+            }),
+          )
+          .min(1),
+      }),
+    )
+    .min(1),
+});

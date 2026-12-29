@@ -91,4 +91,24 @@ export const api = {
     requestJson<{ deleted: boolean; id: string }>(`/api/documents?id=${encodeURIComponent(id)}`, {
       method: 'DELETE',
     }),
+
+  generateDocument: (payload: {
+    doc_type: DocumentType;
+    class_level: ClassLevel;
+    subject: string;
+    topic: string;
+    language: ContentLanguage;
+    difficulty: 'easy' | 'medium' | 'hard' | 'mixed';
+    question_count: number;
+    selected_types: string[];
+    school_name?: string | null;
+    duration_minutes?: number | null;
+    extra_instructions?: string | null;
+    show_curriculum_disclaimer?: boolean;
+    save_to_library?: boolean;
+  }) =>
+    requestJson<{ document: TeachingDocument; saved: boolean; model: string }>('/api/generate', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
 };
