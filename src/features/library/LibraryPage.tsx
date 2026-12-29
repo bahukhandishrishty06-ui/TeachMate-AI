@@ -1,15 +1,19 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AlertCircle, FileText, FolderOpen, Plus, Trash2 } from 'lucide-react';
+import { AlertCircle, ArrowLeft, FileText, FolderOpen, Plus, Trash2 } from 'lucide-react';
+import { PaperPreview } from '@/components/paper/PaperPreview';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { api, ApiError, type DocumentSummary } from '@/lib/apiClient';
 import { CLASS_LEVELS, DOCUMENT_TYPE_LABELS, LANGUAGE_LABELS } from '@/lib/constants';
 import { formatMarks } from '@/lib/utils';
+import type { TeachingDocument } from '@/types/document';
 
 export function LibraryPage() {
   const [documents, setDocuments] = useState<DocumentSummary[]>([]);
+  const [activeDoc, setActiveDoc] = useState<TeachingDocument | null>(null);
+  const [openingId, setOpeningId] = useState<string | null>(null);
   const [classFilter, setClassFilter] = useState('');
   const [typeFilter, setTypeFilter] = useState('');
   const [loading, setLoading] = useState(true);
@@ -49,6 +53,40 @@ export function LibraryPage() {
       setError(err instanceof Error ? err.message : 'Failed to delete document.');
     }
   };
+
+  const handleOpen = async (id: string) => {
+    setOpeningId(id);
+    setError(null);
+    try {
+      const { document } = await api.getDocument(id);
+      setActiveDoc(document);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to open document.');
+    } finally {
+      setOpeningId(null);
+    }
+  };
+
+  if (activeDoc) {
+    return (
+      <div className="space-y-4">
+        <div className="no-print">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              setActiveDoc(null);
+              void loadDocuments(classFilter, typeFilter);
+            }}
+          >
+            <ArrowLeft className="h-4 w-4" />
+            Back to Saved Papers
+          </Button>
+        </div>
+        <PaperPreview document={activeDoc} onDocumentChange={setActiveDoc} />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -152,10 +190,20 @@ export function LibraryPage() {
                   </button>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2 text-xs">
-                  <Badge variant="default">{DOCUMENT_TYPE_LABELS[doc.doc_type]}</Badge>
-                  <Badge variant="sky">{LANGUAGE_LABELS[doc.language]}</Badge>
-                  <Badge variant="muted">{formatMarks(doc.total_marks)} marks</Badge>
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Badge variant="default">{DOCUMENT_TYPE_LABELS[doc.doc_type]}</Badge>
+                    <Badge variant="sky">{LANGUAGE_LABELS[doc.language]}</Badge>
+                    <Badge variant="muted">{formatMarks(doc.total_marks)} marks</Badge>
+                  </div>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={openingId === doc.id}
+                    onClick={() => handleOpen(doc.id)}
+                  >
+                    {openingId === doc.id ? 'Opening…' : 'Open & Edit'}
+                  </Button>
                 </div>
               </CardContent>
             </Card>

@@ -1,4 +1,33 @@
-import type { ClassLevel, ContentLanguage, DocumentType, TeachingDocument } from '@/types/document';
+import type {
+  ClassLevel,
+  ContentLanguage,
+  DocumentQuestion,
+  DocumentType,
+  MarkingSchemeStep,
+  QuestionType,
+  TeachingDocument,
+} from '@/types/document';
+
+export interface QuestionBankItem {
+  id: string;
+  class_level: ClassLevel;
+  subject: string;
+  topic: string | null;
+  language: ContentLanguage;
+  question_type: QuestionType;
+  difficulty: 'easy' | 'medium' | 'hard';
+  prompt_en: string;
+  prompt_hi: string | null;
+  payload: Record<string, unknown>;
+  answer_en: string | null;
+  answer_hi: string | null;
+  marking_scheme: MarkingSchemeStep[];
+  default_marks: number;
+  tags: string[];
+  is_favorite: boolean;
+  created_at: string;
+  updated_at: string;
+}
 
 export interface WorkspaceSettings {
   id: string;
@@ -89,6 +118,61 @@ export const api = {
     requestJson<{ document: TeachingDocument }>(`/api/documents?id=${encodeURIComponent(id)}`),
   deleteDocument: (id: string) =>
     requestJson<{ deleted: boolean; id: string }>(`/api/documents?id=${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    }),
+
+  updateDocument: (id: string, document: Partial<TeachingDocument>) =>
+    requestJson<{ document: TeachingDocument }>(`/api/documents?id=${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      body: JSON.stringify(document),
+    }),
+
+  regenerateQuestion: (payload: {
+    class_level: ClassLevel;
+    subject: string;
+    topic: string;
+    language: ContentLanguage;
+    question_type: string;
+    difficulty: 'easy' | 'medium' | 'hard';
+    marks: number;
+    existing_prompts: string[];
+  }) =>
+    requestJson<{
+      question: Omit<DocumentQuestion, 'id' | 'section_id' | 'document_id' | 'sort_order'>;
+      model: string;
+    }>('/api/regenerate-question', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  listQuestionBank: (params?: { class_level?: string; subject?: string }) => {
+    const qs = new URLSearchParams();
+    if (params?.class_level) qs.set('class_level', params.class_level);
+    if (params?.subject) qs.set('subject', params.subject);
+    const query = qs.toString() ? `?${qs.toString()}` : '';
+    return requestJson<{ items: QuestionBankItem[] }>(`/api/question-bank${query}`);
+  },
+  saveToQuestionBank: (payload: {
+    class_level: ClassLevel;
+    subject: string;
+    topic?: string | null;
+    language: ContentLanguage;
+    question_type: string;
+    difficulty: 'easy' | 'medium' | 'hard';
+    prompt_en: string;
+    prompt_hi?: string | null;
+    payload: Record<string, unknown>;
+    answer_en?: string | null;
+    answer_hi?: string | null;
+    marking_scheme: MarkingSchemeStep[];
+    default_marks: number;
+  }) =>
+    requestJson<{ item: QuestionBankItem }>('/api/question-bank', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  deleteQuestionBankItem: (id: string) =>
+    requestJson<{ deleted: boolean; id: string }>(`/api/question-bank?id=${encodeURIComponent(id)}`, {
       method: 'DELETE',
     }),
 

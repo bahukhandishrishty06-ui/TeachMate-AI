@@ -4,6 +4,7 @@ import { PlaceholderPage } from '@/components/layout/PlaceholderPage';
 import { DashboardPage } from '@/features/dashboard/DashboardPage';
 import { CreatePage } from '@/features/generator/CreatePage';
 import { LibraryPage } from '@/features/library/LibraryPage';
+import { QuestionBankPage } from '@/features/question-bank/QuestionBankPage';
 import { SettingsPage } from '@/features/settings/SettingsPage';
 
 export const router = createBrowserRouter([
@@ -22,18 +23,7 @@ export const router = createBrowserRouter([
       },
       {
         path: 'question-bank',
-        element: (
-          <PlaceholderPage
-            title="Question Bank"
-            phase="Coming in Phase 4"
-            description="Save your favourite questions once and reuse them across future worksheets, quizzes, and exam papers."
-            plannedItems={[
-              'One-click save from any generated paper',
-              'Search by class, subject, topic, and difficulty',
-              'Insert saved questions directly into an open paper',
-            ]}
-          />
-        ),
+        element: <QuestionBankPage />,
       },
       {
         path: 'materials',
