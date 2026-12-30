@@ -146,7 +146,7 @@ export function AppShell() {
         </main>
 
         <footer className="no-print border-t border-border/60 py-4 px-4 text-center text-xs text-muted-foreground">
-          Made with love by Shrishty for her mom
+          Made with love by Shrishty ❤️
         </footer>
       </div>
     </div>
